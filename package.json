@@ -1,0 +1,39 @@
+{
+  "name": "chronolapse-api",
+  "version": "0.1.0",
+  "description": "REST API for Chronolapse Music",
+  "keywords": [
+    "music",
+    "collection",
+    "rest-api"
+  ],
+  "homepage": "https://github.com/chronolapse-music/chronolapse-api#readme",
+  "bugs": {
+    "url": "https://github.com/chronolapse-music/chronolapse-api/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chronolapse-music/chronolapse-api.git"
+  },
+  "license": "MIT",
+  "author": "Diego Zapora",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  }
+}
