@@ -1,0 +1,54 @@
+{
+  "name": "chronolapse-api",
+  "version": "0.1.0",
+  "description": "REST API for Chronolapse Music",
+  "keywords": [
+    "music",
+    "collection",
+    "rest-api"
+  ],
+  "homepage": "https://github.com/chronolapse-music/chronolapse-api#readme",
+  "bugs": {
+    "url": "https://github.com/chronolapse-music/chronolapse-api/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chronolapse-music/chronolapse-api.git"
+  },
+  "license": "MIT",
+  "author": "Diego Zapora",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  }
+}
