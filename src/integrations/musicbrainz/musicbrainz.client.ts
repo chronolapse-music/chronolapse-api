@@ -4,13 +4,17 @@ import { AppError } from '../../shared/errors/app-error.js';
 import { musicBrainzArtistSearchSchema } from './musicbrainz.schemas.js';
 import type { MusicBrainzArtistSearchResponse } from './musicbrainz.types.js';
 
+import { MemoryCache } from '../../shared/cache/memory-cache.js';
+
 const baseUrl = 'https://musicbrainz.org/ws/2/';
 
 const userAgent = 'ChronolapseMusic/0.1.0 (https://github.com/chronolapse-music/chronolapse-api)';
 
 let requestQueue: Promise<void> = Promise.resolve();
 
-export function searchArtists(
+const artistCache = new MemoryCache<MusicBrainzArtistSearchResponse>(5 * 60 * 1000, 500);
+
+export function fetchArtists(
   query: string,
   limit = 10,
   offset = 0,
@@ -69,4 +73,28 @@ export function searchArtists(
   );
 
   return task;
+}
+
+export async function searchArtists(
+  query: string,
+  limit = 10,
+  offset = 0,
+): Promise<MusicBrainzArtistSearchResponse> {
+  const cacheKey = JSON.stringify([query, limit, offset]);
+
+  const cachedData = artistCache.get(cacheKey);
+
+  if (cachedData !== undefined) {
+    console.log('CACHE HIT:', cacheKey);
+
+    return cachedData;
+  }
+
+  console.log('CACHE MISS:', cacheKey);
+
+  const result = await fetchArtists(query, limit, offset);
+
+  artistCache.set(cacheKey, result);
+
+  return result;
 }
