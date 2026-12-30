@@ -1,8 +1,15 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
 import { AppError } from '../../shared/errors/app-error.js';
-import { musicBrainzArtistSearchSchema } from './musicbrainz.schemas.js';
-import type { MusicBrainzArtistSearchResponse } from './musicbrainz.types.js';
+import {
+  musicBrainzArtistDetailsSchema,
+  musicBrainzArtistSearchSchema,
+} from './musicbrainz.schemas.js';
+import type {
+  MusicBrainzArtistDetails,
+  MusicBrainzArtistSearchResponse,
+} from './musicbrainz.types.js';
+import type { ZodType } from 'zod';
 
 import { MemoryCache } from '../../shared/cache/memory-cache.js';
 
@@ -14,19 +21,8 @@ let requestQueue: Promise<void> = Promise.resolve();
 
 const artistCache = new MemoryCache<MusicBrainzArtistSearchResponse>(5 * 60 * 1000, 500);
 
-export function fetchArtists(
-  query: string,
-  limit = 10,
-  offset = 0,
-): Promise<MusicBrainzArtistSearchResponse> {
+function requestMusicBrainz<T>(url: URL, schema: ZodType<T>, notFoundError?: AppError): Promise<T> {
   const task = requestQueue.then(async () => {
-    const url = new URL('artist', baseUrl);
-
-    url.searchParams.set('query', query);
-    url.searchParams.set('fmt', 'json');
-    url.searchParams.set('limit', String(limit));
-    url.searchParams.set('offset', String(offset));
-
     try {
       const response = await fetch(url, {
         headers: {
@@ -35,6 +31,10 @@ export function fetchArtists(
         },
         signal: AbortSignal.timeout(10000),
       });
+
+      if (response.status === 404 && notFoundError) {
+        throw notFoundError;
+      }
 
       if (response.status === 503) {
         throw new AppError(
@@ -45,23 +45,18 @@ export function fetchArtists(
       }
 
       if (!response.ok) {
-        console.error('MusicBrainz request failed', {
-          url: response.url,
-          status: response.status,
-          statusText: response.statusText,
-          body: (await response.text()).slice(0, 1000),
-        });
-
         throw new AppError('MusicBrainz request failed', 502, 'MUSICBRAINZ_API_ERROR');
       }
 
       const data: unknown = await response.json();
 
-      return musicBrainzArtistSearchSchema.parse(data);
+      return schema.parse(data);
     } catch (error) {
       if (error instanceof AppError) {
         throw error;
       }
+
+      console.error('MusicBrainz integration error:', error);
 
       throw new AppError('Unable to retrieve MusicBrainz data', 502, 'MUSICBRAINZ_API_ERROR');
     }
@@ -73,6 +68,21 @@ export function fetchArtists(
   );
 
   return task;
+}
+
+export async function fetchArtists(
+  query: string,
+  limit = 10,
+  offset = 0,
+): Promise<MusicBrainzArtistSearchResponse> {
+  const url = new URL('artist', baseUrl);
+
+  url.searchParams.set('query', query);
+  url.searchParams.set('fmt', 'json');
+  url.searchParams.set('limit', String(limit));
+  url.searchParams.set('offset', String(offset));
+
+  return requestMusicBrainz(url, musicBrainzArtistSearchSchema);
 }
 
 export async function searchArtists(
@@ -95,6 +105,31 @@ export async function searchArtists(
   const result = await fetchArtists(query, limit, offset);
 
   artistCache.set(cacheKey, result);
+
+  return result;
+}
+
+const artistDetailsCache = new MemoryCache<MusicBrainzArtistDetails>(5 * 60 * 1000, 500);
+
+export async function getArtistById(id: string): Promise<MusicBrainzArtistDetails> {
+  const cachedData = artistDetailsCache.get(id);
+
+  if (cachedData !== undefined) {
+    return cachedData;
+  }
+
+  const url = new URL(`artist/${id}`, baseUrl);
+
+  url.searchParams.set('fmt', 'json');
+  url.searchParams.set('inc', 'aliases+tags');
+
+  const result = await requestMusicBrainz(
+    url,
+    musicBrainzArtistDetailsSchema,
+    new AppError('Artist not found', 404, 'ARTIST_NOT_FOUND'),
+  );
+
+  artistDetailsCache.set(id, result);
 
   return result;
 }

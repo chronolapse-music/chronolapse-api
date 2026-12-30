@@ -28,3 +28,27 @@ export const musicBrainzArtistSearchSchema = z.object({
   offset: z.number().int().nonnegative(),
   artists: z.array(musicBrainzArtistSchema),
 });
+
+export const musicBrainzAreaSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+});
+
+export const musicBrainzAliasSchema = z.object({
+  name: z.string(),
+  'sort-name': z.string().nullish(),
+  type: z.string().nullish(),
+  locale: z.string().nullish(),
+});
+
+export const musicBrainzArtistDetailsSchema = musicBrainzArtistSchema
+  .omit({
+    score: true,
+  })
+  .extend({
+    gender: z.string().nullish(),
+    area: musicBrainzAreaSchema.nullish(),
+    'begin-area': musicBrainzAreaSchema.nullish(),
+    'end-area': musicBrainzAreaSchema.nullish(),
+    aliases: z.array(musicBrainzAliasSchema).optional(),
+  });

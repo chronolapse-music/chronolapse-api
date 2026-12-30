@@ -17,3 +17,7 @@ export const artistSearchSchema = z.object({
     .transform(Number)
     .pipe(z.number().int().nonnegative()),
 });
+
+export const artistIdSchema = z.object({
+  id: z.string().uuid(),
+});

@@ -31,3 +31,23 @@ export type ArtistSearchResponse = {
     offset: number;
   };
 };
+
+export type ArtistArea = {
+  id: string;
+  name: string;
+};
+
+export type ArtistAlias = {
+  name: string;
+  sortName: string | null;
+  type: string | null;
+  locale: string | null;
+};
+
+export type ArtistDetails = Omit<Artist, 'score'> & {
+  gender: string | null;
+  area: ArtistArea | null;
+  beginArea: ArtistArea | null;
+  endArea: ArtistArea | null;
+  aliases: ArtistAlias[];
+};
