@@ -4,10 +4,12 @@ import { AppError } from '../../shared/errors/app-error.js';
 import {
   musicBrainzArtistDetailsSchema,
   musicBrainzArtistSearchSchema,
+  musicBrainzReleaseGroupBrowseSchema,
 } from './musicbrainz.schemas.js';
 import type {
   MusicBrainzArtistDetails,
   MusicBrainzArtistSearchResponse,
+  MusicBrainzReleaseGroupBrowseResponse,
 } from './musicbrainz.types.js';
 import type { ZodType } from 'zod';
 
@@ -130,6 +132,38 @@ export async function getArtistById(id: string): Promise<MusicBrainzArtistDetail
   );
 
   artistDetailsCache.set(id, result);
+
+  return result;
+}
+
+const artistAlbumsCache = new MemoryCache<MusicBrainzReleaseGroupBrowseResponse>(
+  5 * 60 * 1000,
+  500,
+);
+
+export async function getArtistAlbums(
+  artistId: string,
+  limit = 10,
+  offset = 0,
+): Promise<MusicBrainzReleaseGroupBrowseResponse> {
+  const cacheKey = JSON.stringify([artistId, limit, offset]);
+
+  const cachedData = artistAlbumsCache.get(cacheKey);
+
+  if (cachedData !== undefined) {
+    return cachedData;
+  }
+
+  const url = new URL('release-group', baseUrl);
+
+  url.searchParams.set('artist', artistId);
+  url.searchParams.set('fmt', 'json');
+  url.searchParams.set('limit', String(limit));
+  url.searchParams.set('offset', String(offset));
+
+  const result = await requestMusicBrainz(url, musicBrainzReleaseGroupBrowseSchema);
+
+  artistAlbumsCache.set(cacheKey, result);
 
   return result;
 }

@@ -52,3 +52,18 @@ export const musicBrainzArtistDetailsSchema = musicBrainzArtistSchema
     'end-area': musicBrainzAreaSchema.nullish(),
     aliases: z.array(musicBrainzAliasSchema).optional(),
   });
+
+export const musicBrainzReleaseGroupSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  'first-release-date': z.string().nullish(),
+  'primary-type': z.string().nullish(),
+  'secondary-types': z.array(z.string()).default([]),
+  disambiguation: z.string().nullish(),
+});
+
+export const musicBrainzReleaseGroupBrowseSchema = z.object({
+  'release-group-count': z.number().int().nonnegative(),
+  'release-group-offset': z.number().int().nonnegative(),
+  'release-groups': z.array(musicBrainzReleaseGroupSchema),
+});

@@ -1,6 +1,14 @@
-import { searchArtists } from '../../integrations/musicbrainz/musicbrainz.client.js';
+import {
+  getArtistAlbums,
+  searchArtists,
+} from '../../integrations/musicbrainz/musicbrainz.client.js';
 
-import type { ArtistSearchQuery, ArtistSearchResponse } from './artist.types.js';
+import type {
+  ArtistAlbumsQuery,
+  ArtistAlbumsResponse,
+  ArtistSearchQuery,
+  ArtistSearchResponse,
+} from './artist.types.js';
 
 import { getArtistById } from '../../integrations/musicbrainz/musicbrainz.client.js';
 
@@ -69,5 +77,29 @@ export async function findArtistById(id: string): Promise<ArtistDetails> {
       type: alias.type ?? null,
       locale: alias.locale ?? null,
     })),
+  };
+}
+
+export async function findArtistAlbums(
+  artistId: string,
+  params: ArtistAlbumsQuery,
+): Promise<ArtistAlbumsResponse> {
+  const result = await getArtistAlbums(artistId, params.limit, params.offset);
+
+  return {
+    data: result['release-groups'].map((album) => ({
+      id: album.id,
+      title: album.title,
+      firstReleaseDate: album['first-release-date'] ?? null,
+      primaryType: album['primary-type'] ?? null,
+      secondaryTypes: album['secondary-types'],
+      disambiguation: album.disambiguation || null,
+    })),
+
+    pagination: {
+      total: result['release-group-count'],
+      limit: params.limit,
+      offset: result['release-group-offset'],
+    },
   };
 }

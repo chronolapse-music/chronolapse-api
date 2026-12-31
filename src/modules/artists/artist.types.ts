@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import type { artistSearchSchema } from './artist.schema.js';
+import type { artistAlbumsQuerySchema, artistSearchSchema } from './artist.schema.js';
 
 export type ArtistSearchQuery = z.infer<typeof artistSearchSchema>;
 
@@ -50,4 +50,24 @@ export type ArtistDetails = Omit<Artist, 'score'> & {
   beginArea: ArtistArea | null;
   endArea: ArtistArea | null;
   aliases: ArtistAlias[];
+};
+
+export type ArtistAlbumsQuery = z.infer<typeof artistAlbumsQuerySchema>;
+
+export type AlbumSummary = {
+  id: string;
+  title: string;
+  firstReleaseDate: string | null;
+  primaryType: string | null;
+  secondaryTypes: string[];
+  disambiguation: string | null;
+};
+
+export type ArtistAlbumsResponse = {
+  data: AlbumSummary[];
+  pagination: {
+    total: number;
+    limit: number;
+    offset: number;
+  };
 };

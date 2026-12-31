@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
 
 import { AppError } from '../../shared/errors/app-error.js';
-import { artistIdSchema, artistSearchSchema } from './artist.schema.js';
-import { findArtistById, findArtists } from './artist.service.js';
+import { artistAlbumsQuerySchema, artistIdSchema, artistSearchSchema } from './artist.schema.js';
+import { findArtistAlbums, findArtistById, findArtists } from './artist.service.js';
 
 export async function searchArtistsController(
   req: Request,
@@ -41,6 +41,32 @@ export async function getArtistController(
     res.status(200).json({
       data: artist,
     });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getArtistAlbumsController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const idResult = artistIdSchema.safeParse(req.params);
+
+    if (!idResult.success) {
+      throw new AppError('Invalid artist ID', 400, 'INVALID_ARTIST_ID');
+    }
+
+    const queryResult = artistAlbumsQuerySchema.safeParse(req.query);
+
+    if (!queryResult.success) {
+      throw new AppError('Invalid pagination parameters', 400, 'INVALID_PAGINATION_PARAMS');
+    }
+
+    const albums = await findArtistAlbums(idResult.data.id, queryResult.data);
+
+    res.status(200).json(albums);
   } catch (error) {
     next(error);
   }

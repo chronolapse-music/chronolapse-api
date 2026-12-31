@@ -21,3 +21,8 @@ export const artistSearchSchema = z.object({
 export const artistIdSchema = z.object({
   id: z.string().uuid(),
 });
+
+export const artistAlbumsQuerySchema = artistSearchSchema.pick({
+  limit: true,
+  offset: true,
+});
